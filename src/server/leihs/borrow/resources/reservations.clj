@@ -164,7 +164,7 @@
 
 (defn touch! [tx ids]
   (-> (sql/update :reservations)
-      (sql/set {:updated_at (time/now tx)})
+      (sql/set {:updated_at (time/now)})
       (sql/where [:in :id ids])
       (sql/returning (valid-until-sql tx))
       sql-format
@@ -301,8 +301,8 @@
              :quantity 1
              :user_id user-id
              :status "unsubmitted"
-             :created_at (time/now tx)
-             :updated_at (time/now tx)}]
+             :created_at (time/now)
+             :updated_at (time/now)}]
     (-> (sql/insert-into :reservations)
         (sql/values (->> row
                          repeat
@@ -351,8 +351,8 @@
                        :user_id user-id
                        :delegated_user_id (when (not= auth-user-id user-id) auth-user-id)
                        :status "unsubmitted"
-                       :created_at (time/now tx)
-                       :updated_at (time/now tx))
+                       :created_at (time/now)
+                       :updated_at (time/now))
                 (cond-> pickup-location-id
                   (assoc :pickup_location_id pickup-location-id)))
         created-rs (-> (sql/insert-into :reservations)
@@ -377,7 +377,7 @@
     (when-not (empty? (with-invalid-availability context drafts))
       (raise "Some reserved quantities are not available anymore."))
     (-> (sql/update :reservations)
-        (sql/set {:status "unsubmitted", :updated_at (time/now tx)})
+        (sql/set {:status "unsubmitted", :updated_at (time/now)})
         (sql/where [:in :id (map :id drafts)])
         (sql/returning :*)
         sql-format

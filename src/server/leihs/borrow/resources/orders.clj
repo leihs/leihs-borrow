@@ -442,7 +442,7 @@
         delegated-user-id (when (not= auth-user-id user-id) auth-user-id)
         new-reservations (->> reservations
                               (filter #(boolean (:model_id %)))
-                              (map #(get-repeated-res % user-id delegated-user-id start-date end-date (time/now tx))))
+                              (map #(get-repeated-res % user-id delegated-user-id start-date end-date (time/now))))
         created-rs (-> (sql/insert-into :reservations)
                        (sql/values new-reservations)
                        (as-> <> (apply sql/returning <> rs/columns))

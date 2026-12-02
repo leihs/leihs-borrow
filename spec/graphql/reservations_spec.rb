@@ -97,6 +97,36 @@ describe "reservations" do
         expect(reservations.count).to eq 1
       end
 
+      it "stores UTC timestamps regardless of settings time zone" do
+        database[:settings].update(time_zone: "Europe/Zurich")
+        model_1.add_item(
+          FactoryBot.create(:item,
+            is_borrowable: true,
+            responsible: inventory_pool_1)
+        )
+
+        vars = {
+          modelId: model_1.id,
+          startDate: Date.tomorrow.strftime,
+          endDate: (Date.tomorrow + 1.day).strftime,
+          quantity: 1,
+          inventoryPoolIds: [inventory_pool_1.id],
+          userId: user.id
+        }
+
+        result = query(q, user.id, vars).deep_symbolize_keys
+        id = result.dig(:data, :createReservation).first[:id]
+
+        diffs = database.fetch(<<~SQL, id).first
+          SELECT
+            abs(extract(epoch FROM created_at - (now() AT TIME ZONE 'UTC'))) AS created,
+            abs(extract(epoch FROM updated_at - (now() AT TIME ZONE 'UTC'))) AS updated
+          FROM reservations WHERE id = ?
+        SQL
+        expect(diffs[:created]).to be < 60
+        expect(diffs[:updated]).to be < 60
+      end
+
       context "throws error" do
         it "model not reservable" do
           vars = {
