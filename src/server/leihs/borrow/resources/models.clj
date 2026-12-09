@@ -148,6 +148,14 @@
         (dissoc :order-by)
         (sql/order-by [:search_rank :asc] [:models.name :asc]))))
 
+(defn- restrict-to-pickup-location-pool
+  "Only the pickup location's own pool, if one is given."
+  [pool-ids tx pickup-location-id]
+  (cond->> pool-ids
+    pickup-location-id
+    (filter #{(-> (pickup-locations/get-by-id tx pickup-location-id)
+                  :inventory_pool_id)})))
+
 (defn available-quantity-in-date-range
   "If the available quantity was already computed through the enclosing
   resolver, then just return it. Otherwise fetch from legacy and compute."
@@ -159,11 +167,12 @@
            pickup-location-id]}
    value]
   (or (:available-quantity-in-date-range value)
-      (let [pool-ids (or (not-empty inventory-pool-ids)
-                         (map :id (pools/to-reserve-from tx
-                                                         user-id
-                                                         start-date
-                                                         end-date)))]
+      (let [pool-ids (-> (or (not-empty inventory-pool-ids)
+                             (map :id (pools/to-reserve-from tx
+                                                             user-id
+                                                             start-date
+                                                             end-date)))
+                         (restrict-to-pickup-location-pool tx pickup-location-id))]
         (if (or (before?
                  (local-date DateTimeFormatter/ISO_LOCAL_DATE (.toString start-date))
                  (local-date))
@@ -192,7 +201,8 @@
    {{tx :tx} :request user-id ::target-user/id}
    {:keys [start-date end-date inventory-pool-ids pickup-location-id]}
    _]
-  (let [pool-ids (relevant-pool-ids tx user-id start-date end-date inventory-pool-ids)]
+  (let [pool-ids (-> (relevant-pool-ids tx user-id start-date end-date inventory-pool-ids)
+                     (restrict-to-pickup-location-pool tx pickup-location-id))]
     (map #(assoc %
                  :available-quantity-in-date-range
                  (if (or (before?

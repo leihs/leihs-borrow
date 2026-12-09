@@ -52,7 +52,8 @@
       pool-id
       (assoc :poolIds [pool-id])
       pickup-location-id
-      (assoc :transportableOnly true))))
+      (assoc :transportableOnly true
+             :pickupLocationId pickup-location-id))))
 
 (def BOOLEANS #{:only-available :search-description-and-properties})
 (def INTEGERS #{:quantity})

@@ -13,6 +13,7 @@ query getModels(
   $userId: UUID
   $poolIds: [UUID!]
   $transportableOnly: Boolean
+  $pickupLocationId: UUID
 ) {
   models(
     searchTerm: $searchTerm
@@ -54,6 +55,11 @@ fragment modelListProps on Model {
     id
     imageUrl
   }
-  availableQuantityInDateRange(startDate: $startDate, endDate: $endDate, userId: $userId, inventoryPoolIds: $poolIds)
-    @include(if: $bothDatesGiven)
+  availableQuantityInDateRange(
+    startDate: $startDate
+    endDate: $endDate
+    userId: $userId
+    inventoryPoolIds: $poolIds
+    pickupLocationId: $pickupLocationId
+  ) @include(if: $bothDatesGiven)
 }

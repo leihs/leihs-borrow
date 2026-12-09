@@ -293,6 +293,11 @@
   environment_variables:
     FEATURE_NAME: 'Search results - Filtering by pickup location The filtered pickup location is preselected in the order dialog 01'
     FEATURE: './spec/features/search_results_pickup_location.feature[1:4:1]'
+'./spec/features/search_results_pickup_location.feature[1:5:1]':
+  name: 'Search results - Filtering by pickup location Availability respects the transfer buffer of the pickup location 01'
+  environment_variables:
+    FEATURE_NAME: 'Search results - Filtering by pickup location Availability respects the transfer buffer of the pickup location 01'
+    FEATURE: './spec/features/search_results_pickup_location.feature[1:5:1]'
 './spec/features/shopping_cart/add_reservation_pickup_location.feature[1:1:1]':
   name: 'Shopping Cart - Adding a reservation with an alternative pickup location Choosing an alternative pickup location 01'
   environment_variables:
