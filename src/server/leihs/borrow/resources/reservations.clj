@@ -127,21 +127,21 @@
   [context reservations]
   (->> reservations
        (map #(spec/assert ::reservation %))
-       (group-by #(-> %
-                      (select-keys [:model_id
-                                    :inventory_pool_id
-                                    :start_date
-                                    :end_date])
-                      vals))
+       (group-by (juxt :model_id
+                       :inventory_pool_id
+                       :start_date
+                       :end_date
+                       :pickup_location_id))
        (reduce (fn [invalid-rs
-                    [[model-id pool-id start-date end-date] rs]]
+                    [[model-id pool-id start-date end-date pickup-location-id] rs]]
                  (let [available-quantity
                        (models/available-quantity-in-date-range
                         context
                         {:inventory-pool-ids [pool-id]
                          :start-date start-date
                          :end-date end-date
-                         :exclude-reservation-ids (->> rs (map :id))}
+                         :exclude-reservation-ids (->> rs (map :id))
+                         :pickup-location-id pickup-location-id}
                         {:id model-id})]
                    (cond-> invalid-rs
                      (< available-quantity (count rs))
@@ -340,7 +340,8 @@
                             {:inventory-pool-ids [pool-id]
                              :start-date start-date
                              :end-date end-date
-                             :exclude-reservation-ids exclude-reservation-ids}
+                             :exclude-reservation-ids exclude-reservation-ids
+                             :pickup-location-id pickup-location-id}
                             {:id model-id})]
     (when (< available-quantity quantity)
       (raise "Desired quantity is not available anymore.")))

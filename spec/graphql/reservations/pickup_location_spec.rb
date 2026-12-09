@@ -147,6 +147,47 @@ describe "createReservation with pickupLocationId" do
       "Model is not transportable to an alternative pickup location."
   end
 
+  describe "transfer buffers of the new reservation" do
+    let(:location) do
+      FactoryBot.create(:pickup_location, inventory_pool: inventory_pool, name: "Alpha Site")
+    end
+
+    before do
+      inventory_pool.update(enable_alternative_pickup_locations: true,
+        transfer_buffer_before_pick_up: 2)
+      FactoryBot.create(:reservation,
+        user: FactoryBot.create(:user),
+        inventory_pool: inventory_pool,
+        leihs_model: model,
+        status: "approved",
+        start_date: Date.today + 5.days,
+        end_date: Date.today + 6.days)
+    end
+
+    def vars_from(offset, extra = {})
+      base_vars({startDate: (Date.today + offset.days).strftime,
+                 endDate: (Date.today + (offset + 1).days).strftime}.merge(extra))
+    end
+
+    # buffer=2 → today+6..+7 needed before a today+8 pickup
+    it "rejects alt pickup whose before-buffer overlaps another reservation" do
+      result = query(mutation, user.id, vars_from(8, pickupLocationId: location.id))
+      expect(result[:data][:createReservation]).to be_nil
+      expect(result[:errors].first[:message]).to eq \
+        "Desired quantity is not available anymore."
+    end
+
+    it "accepts the same dates at the main location" do
+      result = query(mutation, user.id, vars_from(8))
+      expect(result[:errors]).to be_nil
+    end
+
+    it "accepts alt pickup once the before-buffer is clear" do
+      result = query(mutation, user.id, vars_from(9, pickupLocationId: location.id))
+      expect(result[:errors]).to be_nil
+    end
+  end
+
   it "exposes transportable on model (default true)" do
     q = <<-GRAPHQL
       {

@@ -155,7 +155,8 @@
    {:keys [inventory-pool-ids
            start-date
            end-date
-           exclude-reservation-ids]}
+           exclude-reservation-ids
+           pickup-location-id]}
    value]
   (or (:available-quantity-in-date-range value)
       (let [pool-ids (or (not-empty inventory-pool-ids)
@@ -174,7 +175,8 @@
                                                             start-date
                                                             end-date
                                                             pool-ids
-                                                            exclude-reservation-ids)))))
+                                                            exclude-reservation-ids
+                                                            pickup-location-id)))))
 
 (defn relevant-pool-ids
   [tx user-id start-date end-date selected-pool-ids]

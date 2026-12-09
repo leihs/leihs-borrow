@@ -131,4 +131,49 @@ describe "cart validation for alternative pickup locations" do
     expect(result.dig(:data, :currentUser, :user, :unsubmittedOrder, :invalidReservationIds))
       .to include(reservation.id.to_s)
   end
+
+  describe "transfer buffers of the reservation itself" do
+    let(:model) do
+      FactoryBot.create(:leihs_model, transportable: true, product: "Own Buffer").tap do |m|
+        m.add_item(FactoryBot.create(:item, is_borrowable: true, responsible: inventory_pool))
+      end
+    end
+
+    before do
+      FactoryBot.create(:reservation,
+        user: FactoryBot.create(:user),
+        inventory_pool: inventory_pool,
+        leihs_model: model,
+        status: "approved",
+        start_date: Date.today + 5.days,
+        end_date: Date.today + 6.days)
+    end
+
+    def invalid_ids
+      result = query(cart_query, user.id)
+      expect(result[:errors]).to be_nil
+      result.dig(:data, :currentUser, :user, :unsubmittedOrder, :invalidReservationIds)
+    end
+
+    # buffer=3 → today+6..+8 needed before a today+9 pickup
+    it "marks alt pickup whose before-buffer overlaps another reservation" do
+      reservation = create_unsubmitted!(
+        model: model,
+        pickup_location_id: location.id,
+        start_date: Date.today + 9.days,
+        end_date: Date.today + 10.days
+      )
+      expect(invalid_ids).to include(reservation.id.to_s)
+    end
+
+    it "does not mark the same dates at the main location" do
+      reservation = create_unsubmitted!(
+        model: model,
+        pickup_location_id: nil,
+        start_date: Date.today + 9.days,
+        end_date: Date.today + 10.days
+      )
+      expect(invalid_ids).not_to include(reservation.id.to_s)
+    end
+  end
 end
