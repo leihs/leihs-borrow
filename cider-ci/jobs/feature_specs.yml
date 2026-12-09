@@ -49,6 +49,6 @@ task_defaults:
         echo "# FEATURE: $FEATURE"
         mkdir -p log
         unset PGPORT; unset PGUSER
-        PGPORT=${PG15PORT} PGUSER=${PG15USER} \
+        PGPORT=${PG18PORT} PGUSER=${PG18USER} \
           xvfb-run -a -e log/xvfb.log  \
           ./bin/rspec "${FEATURE}"

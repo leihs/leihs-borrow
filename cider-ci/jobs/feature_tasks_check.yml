@@ -24,5 +24,5 @@ tasks:
         body: | 
           #!/usr/bin/env bash
           set -euo pipefail
-          PGPORT=${PG15PORT} PGUSER=${PG15USER}  \
+          PGPORT=${PG18PORT} PGUSER=${PG18USER}  \
             ./cider-ci/generators/bin/feature-tasks-check
