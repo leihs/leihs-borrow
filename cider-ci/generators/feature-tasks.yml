@@ -128,6 +128,11 @@
   environment_variables:
     FEATURE_NAME: 'Rentals - Current lendings Switching profile 01'
     FEATURE: './spec/features/rentals/rentals_current_lendings.feature[1:6:1]'
+'./spec/features/rentals/rentals_current_lendings.feature[1:7:1]':
+  name: 'Rentals - Current lendings Pickup location instead of pool name 01'
+  environment_variables:
+    FEATURE_NAME: 'Rentals - Current lendings Pickup location instead of pool name 01'
+    FEATURE: './spec/features/rentals/rentals_current_lendings.feature[1:7:1]'
 './spec/features/rentals/rentals_index.feature[1:1:1]':
   name: 'Rentals Switching profile 01'
   environment_variables:

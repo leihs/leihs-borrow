@@ -157,3 +157,24 @@ Feature: Rentals - Current lendings
       | 1× Lion\nPick up in 2 days |
     And I see the text "Pick up in 2 days" with selector ".text-primary"
     And I see the text "1" with selector ".ui-urgent-lendings-badge.circle-badge--primary"
+
+  Scenario: Pickup location instead of pool name
+
+    Summary: Pools using alternative pickup locations show where to pick up: the alternative
+    location, or the default pickup location name for the main location.
+
+    Given the inventory pool "Zoo" has the following details:
+      | alternative pickup locations | enabled   |
+      | default pickup location name | Main Gate |
+    And the inventory pool "Zoo" has a pickup location "Savanna"
+    And a customer order with title "Order 1" and the following reservations exists for the user:
+      | user | quantity | model  | pool | pickup-location | relative-start-date | relative-end-date  | state    |
+      | user | 1        | Tiger  | Zoo  | Savanna         | ${6.days.from_now}  | ${6.days.from_now} | approved |
+      | user | 1        | Serval | Zoo  |                 | ${7.days.from_now}  | ${7.days.from_now} | approved |
+
+    When I log in as the user
+    And I visit "/borrow/rentals/"
+    Then I see the following lines in the page content:
+      | title                        | body                                                                            |
+      | 1× Tiger\nPick up in 6 days  | Savanna\n${format_date_range_short(6.days.from_now, 6.days.from_now)} (1 day)   |
+      | 1× Serval\nPick up in 7 days | Main Gate\n${format_date_range_short(7.days.from_now, 7.days.from_now)} (1 day) |
