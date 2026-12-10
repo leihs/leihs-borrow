@@ -90,7 +90,7 @@
   [tx {:keys [pickup_location_id inventory_pool_id start_date]}]
   (let [pool (pools/get-by-id tx inventory_pool_id)
         consider-alt? (boolean pickup_location_id)
-        earliest (restrict/earliest-possible-pickup-date pool consider-alt?)
+        earliest (restrict/earliest-possible-pickup-date tx pool consider-alt?)
         start (jt/local-date start_date)]
     (and earliest start (jt/before? start earliest))))
 

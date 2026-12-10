@@ -3,12 +3,13 @@
    [java-time.api :as jt]
    [leihs.borrow.resources.holidays :as holidays]
    [leihs.borrow.resources.workdays :as workdays]
-   [leihs.core.availability.pool :as pool]))
+   [leihs.core.availability.pool :as pool]
+   [leihs.core.time-zone :as tz]))
 
 (defn earliest-possible-pickup-date
-  ([pool] (earliest-possible-pickup-date pool false))
-  ([pool alternative-pickup-location?]
-   (let [start-date (jt/local-date)
+  ([tx pool] (earliest-possible-pickup-date tx pool false))
+  ([tx pool alternative-pickup-location?]
+   (let [start-date (tz/today tx)
          transfer-buffer (:transfer_buffer_before_pick_up pool)
          before-pick-up-days (if alternative-pickup-location?
                                (or transfer-buffer 0)
@@ -81,6 +82,6 @@
                  (assoc <>
                         :earliest-possible-pickup-date
                         (earliest-possible-pickup-date
-                         <> alternative-pickup-location?)))]
+                         tx <> alternative-pickup-location?)))]
      {:dates (map #(validate-single-date % pool*) dates-with-avail)
       :earliest-possible-pickup-date (:earliest-possible-pickup-date pool*)})))

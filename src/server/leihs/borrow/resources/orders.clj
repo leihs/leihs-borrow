@@ -50,10 +50,10 @@
                 :reservation_ids
                 (rs/get-by-ids tx))
         expired? (some #(and (contains? #{"submitted" "approved"} (:status %))
-                             (past-date? (:end_date %)))
+                             (past-date? tx (:end_date %)))
                        rs)
         overdue? (some #(and (-> % :status (= "signed"))
-                             (past-date? (:end_date %))
+                             (past-date? tx (:end_date %))
                              (nil? (:sent_back_to_main_location_at %)))
                        rs)
         states (-> row

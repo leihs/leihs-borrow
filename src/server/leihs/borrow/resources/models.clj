@@ -22,6 +22,7 @@
             [leihs.borrow.resources.models.core :refer [base-sqlmap]]
             [leihs.borrow.resources.pickup-locations :as pickup-locations]
             [leihs.core.core :refer [presence]]
+            [leihs.core.time-zone :as tz]
             [wharf.core :refer [transform-keys]])
   (:import java.time.format.DateTimeFormatter))
 
@@ -165,7 +166,7 @@
                                                          end-date)))]
         (if (or (before?
                  (local-date DateTimeFormatter/ISO_LOCAL_DATE (.toString start-date))
-                 (local-date))
+                 (tz/today tx))
                 (empty? pool-ids))
           0
           (av/maximum-available-in-period-summed-for-groups tx
@@ -195,7 +196,7 @@
                  :available-quantity-in-date-range
                  (if (or (before?
                           (local-date DateTimeFormatter/ISO_LOCAL_DATE start-date)
-                          (local-date))
+                          (tz/today tx))
                          (empty? pool-ids))
                    0
                    (av/maximum-available-in-period-summed-for-groups tx
