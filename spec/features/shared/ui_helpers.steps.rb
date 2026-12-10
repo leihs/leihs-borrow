@@ -100,6 +100,14 @@ step "I click on the card with title :title" do |title|
   card.click
 end
 
+step "I click on the card with body containing :text" do |text|
+  card = find_ui_list_cards.find do |c|
+    c.first(":scope [data-test-id=body]")&.text&.include?(text)
+  end
+  expect(card).to be
+  card.click
+end
+
 step "I resize the window to mobile size" do
   page.driver.browser.manage.window.resize_to(450, 750)
 end

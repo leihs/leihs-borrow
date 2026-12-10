@@ -106,9 +106,9 @@ Feature: Shopping Cart - Display of Reservation Lines
 
   Scenario: Reservations differing only in pickup location
 
-    Reservation lines are grouped by model, dates and pool - the pickup location is not part
-    of that key. Two reservations that differ only in where they are picked up therefore end
-    up in one line, which names both locations.
+    Reservation lines are grouped by model, dates, pool and pickup location. Reservations
+    that differ only in where they are picked up end up in separate lines, each of which
+    can be edited on its own.
 
     Given the inventory pool "Pool A" has the following details:
       | alternative pickup locations   | enabled |
@@ -117,26 +117,29 @@ Feature: Shopping Cart - Display of Reservation Lines
     And the inventory pool "Pool A" has a pickup location "Studio Basement"
     And the following reservations exist for the user:
       | quantity | model       | pool   | pickup-location | relative-start-date | relative-end-date |
-      | 1        | DSLR Camera | Pool A | Media Lab       | ${Date.today}       | ${Date.tomorrow}  |
       | 1        | DSLR Camera | Pool A | Studio Basement | ${Date.today}       | ${Date.tomorrow}  |
+      | 1        | DSLR Camera | Pool A |                 | ${Date.today}       | ${Date.tomorrow}  |
+      | 1        | DSLR Camera | Pool A | Media Lab       | ${Date.today}       | ${Date.tomorrow}  |
     When I log in as the user
     And I navigate to the cart
     And I sleep "0.5"
     Then I see the following lines in the "Items" section:
-      | title          | body                                                                                      |
-      | 2× DSLR Camera | Media Lab, Studio Basement\n${format_date_range_short(Date.today, Date.tomorrow)} (2 days) |
+      | title          | body                                                                            |
+      | 1× DSLR Camera | Pool A\n${format_date_range_short(Date.today, Date.tomorrow)} (2 days)          |
+      | 1× DSLR Camera | Media Lab\n${format_date_range_short(Date.today, Date.tomorrow)} (2 days)       |
+      | 1× DSLR Camera | Studio Basement\n${format_date_range_short(Date.today, Date.tomorrow)} (2 days) |
 
-    # The consequence: the line can only be edited as a whole. The dialog opens with the
-    # location of the first reservation, and confirming applies it to both of them.
-    When I click on the card with title "2× DSLR Camera"
+    When I click on the card with body containing "Studio Basement"
     And I see the "DSLR Camera" dialog
     And I see a form inside the dialog
     And I see the "Pickup location" section
-    Then the "Pickup location" select shows "Media Lab"
+    Then the "Pickup location" select shows "Studio Basement"
 
     When I click on "Confirm"
     Then the "DSLR Camera" dialog has closed
     And I sleep "0.5"
     Then I see the following lines in the "Items" section:
-      | title          | body                                                                      |
-      | 2× DSLR Camera | Media Lab\n${format_date_range_short(Date.today, Date.tomorrow)} (2 days) |
+      | title          | body                                                                            |
+      | 1× DSLR Camera | Pool A\n${format_date_range_short(Date.today, Date.tomorrow)} (2 days)          |
+      | 1× DSLR Camera | Media Lab\n${format_date_range_short(Date.today, Date.tomorrow)} (2 days)       |
+      | 1× DSLR Camera | Studio Basement\n${format_date_range_short(Date.today, Date.tomorrow)} (2 days) |

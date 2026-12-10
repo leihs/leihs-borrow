@@ -2,7 +2,6 @@
   (:require
    ["/borrow-ui" :as UI]
    ["date-fns" :as date-fns]
-   [clojure.string :as string]
    [day8.re-frame.tracing :refer-macros [fn-traced]]
    [leihs.borrow.client.routes :as routes]
    [leihs.borrow.components :as ui]
@@ -329,13 +328,15 @@
                    [(get-in line [:start-date])
                     (get-in line [:inventory-pool :id])
                     (get-in line [:model :id])
-                    (get-in line [:end-date])]))
+                    (get-in line [:end-date])
+                    (get-in line [:pickup-location :id])]))
                 (sort-by
                  (fn [[_ [line0]]]
                    [(get-in line0 [:start-date])
                     (get-in line0 [:inventory-pool :name])
                     (get-in line0 [:model :name])
-                    (get-in line0 [:end-date])])))))
+                    (get-in line0 [:end-date])
+                    (get-in line0 [:pickup-location :name])])))))
 
 (reg-sub ::current-profile
          :<- [::current-user/current-profile]
@@ -495,11 +496,8 @@
   (let [exemplar (first res-lines)
         model (:model exemplar)
         quantity (count res-lines)
-        pool-names (->> res-lines
-                        (map #(or (get-in % [:pickup-location :name])
-                                  (get-in % [:inventory-pool :name])))
-                        distinct
-                        (clojure.string/join ", "))
+        location-name (or (get-in exemplar [:pickup-location :name])
+                          (get-in exemplar [:inventory-pool :name]))
         invalid? (every? invalid-res-ids (map :id res-lines))
         start-date (js/Date. (:start-date exemplar))
         end-date (js/Date. (:end-date exemplar))
@@ -515,7 +513,7 @@
        (:name model)]
 
       [:> UI/Components.Design.ListCard.Body
-       [:div pool-names]
+       [:div location-name]
        [:div {:class (when invalid? "text-danger")}
         (h/format-date-range start-date end-date date-locale)
         " (" (t :line.duration-days {:totalDays total-days}) ")"]]]]))
