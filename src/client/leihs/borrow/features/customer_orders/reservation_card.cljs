@@ -49,7 +49,8 @@
                             (:default-pickup-location-name pool))
                         (:name pool))
         imgSrc (or (get-in model [:cover-image :image-url])
-                   (get-in model [:images 0 :image-url]))]
+                   (get-in model [:images 0 :image-url])
+                   (get-in option [:cover-image :image-url]))]
     [:<>
      [:> UI/Components.Design.ListCard
       {:href href

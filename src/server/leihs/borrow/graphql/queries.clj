@@ -58,6 +58,7 @@
    :model-availability models/get-availability
    :models-connection models/get-connection
    :option options/get-one
+   :option-cover-image images/get-option-cover
    :order orders/get-one
    :orders-connection orders/get-connection
    :overdue-rental-quantity orders/overdue-rental-quantity

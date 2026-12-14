@@ -34,6 +34,9 @@
       (query tx)
       first))
 
+(defn get-option-cover [{{tx :tx} :request} _ {:keys [cover-image-id]}]
+  (some->> cover-image-id (get-one tx) merge-image-url))
+
 (defn get-multiple [{{tx :tx} :request} _ value]
   (-> image-base-query
       (sql/where [:= :images.target_id (:id value)])

@@ -196,7 +196,9 @@
                              :version {:type String}
                              :name {:type (non-null String)
                                     :description "A name consists of product name and its version."}
-                             :price {:type Float}}}
+                             :price {:type Float}
+                             :coverImage {:type :Image
+                                          :resolve :option-cover-image}}}
            :Model {:fields {:id {:type (non-null :UUID)}
                             :name {:type (non-null String)
                                    :description "A name consists of product name and its version."}

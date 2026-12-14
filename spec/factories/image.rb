@@ -19,6 +19,10 @@ FactoryBot.define do
       target_type { "ModelGroup" }
     end
 
+    trait :for_option do
+      target_type { "Option" }
+    end
+
     filename { real_filename }
     content_type { "image/jpeg" }
     size { 160000 }
