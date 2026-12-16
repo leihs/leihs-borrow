@@ -9,17 +9,21 @@ apt install --yes \
   autoconf \
   bison \
   build-essential \
+  ca-certificates \
+  curl \
+  git \
+  gpg \
   libdb-dev \
   libffi-dev \
   libgdbm-dev \
-  libgdbm6 \
   libgmp-dev \
-  libncurses5-dev \
+  libncurses-dev \
   libpq-dev \
-  libreadline6-dev \
+  libreadline-dev \
   libssl-dev \
   libyaml-dev \
   patch \
+  rlwrap \
   rustc \
   unzip \
   uuid-dev \

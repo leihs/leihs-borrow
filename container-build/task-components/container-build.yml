@@ -40,7 +40,7 @@ scripts:
       set -euo pipefail
 
       incus exec ${CONTAINER_NAME} -- /leihs-my/container-build/bin/prepare
-      incus exec ${CONTAINER_NAME} -- /leihs-my/container-build/bin/asdf-install
+      incus exec ${CONTAINER_NAME} --env HOME=/root -- /leihs-my/container-build/bin/mise-install
 
 
 
@@ -56,7 +56,9 @@ scripts:
       # odd
       incus exec ${CONTAINER_NAME} -- git config --global --add safe.directory /leihs-my
 
-      incus exec ${CONTAINER_NAME} -- /leihs-my/bin/build
+      # BASH_ENV: non-interactive bash sources the mise activation (see bin/mise-install)
+      incus exec ${CONTAINER_NAME} --env HOME=/root --env BASH_ENV=/etc/profile.d/mise.sh \
+        -- /leihs-my/bin/build
 
   container-destroy:
     start_when:
