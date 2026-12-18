@@ -12,7 +12,8 @@
             [leihs.borrow.resources.helpers :as helpers]
             [leihs.borrow.resources.reservations :as rs]
             [leihs.borrow.time :as time :refer [past-date?]]
-            [leihs.core.db :as db])
+            [leihs.core.db :as db]
+            [leihs.core.time-zone :as tz])
   (:import java.time.format.DateTimeFormatter))
 
 (def refined-rental-state->reservation-status
@@ -50,10 +51,10 @@
                 :reservation_ids
                 (rs/get-by-ids tx))
         expired? (some #(and (contains? #{"submitted" "approved"} (:status %))
-                             (past-date? (:end_date %)))
+                             (past-date? tx (:end_date %)))
                        rs)
         overdue? (some #(and (-> % :status (= "signed"))
-                             (past-date? (:end_date %))
+                             (past-date? tx (:end_date %))
                              (nil? (:sent_back_to_main_location_at %)))
                        rs)
         states (-> row
@@ -95,7 +96,7 @@
       (sql/from :reservations)
       (sql/where [:in :id reservation-ids])
       (sql/where [:= :reservations.status "signed"])
-      (sql/where [:> [:raw "CURRENT_DATE"] :reservations.end_date])
+      (sql/where [:> (tz/today tx) :reservations.end_date])
       (sql/where [:= :reservations.sent_back_to_main_location_at nil])
       sql-format
       (->> (jdbc-query tx)
@@ -108,7 +109,7 @@
       (sql/from :reservations)
       (sql/where [:in :id reservation-ids])
       (sql/where [:in :reservations.status ["submitted"]])
-      (sql/where [:> [:raw "CURRENT_DATE"] :reservations.end_date])
+      (sql/where [:> (tz/today tx) :reservations.end_date])
       sql-format
       (->> (jdbc-query tx)
            (map :quantity)
@@ -120,7 +121,7 @@
       (sql/from :reservations)
       (sql/where [:in :id reservation-ids])
       (sql/where [:in :reservations.status ["approved"]])
-      (sql/where [:> [:raw "CURRENT_DATE"] :reservations.end_date])
+      (sql/where [:> (tz/today tx) :reservations.end_date])
       sql-format
       (->> (jdbc-query tx)
            (map :quantity)
@@ -177,7 +178,7 @@
 (defn equal-condition [a1 a2]
   [:and [(keyword "@>") a1 a2] [(keyword "<@") a1 a2]])
 
-(defn merge-refined-rental-state-condition [sqlmap refined-rental-state]
+(defn merge-refined-rental-state-condition [sqlmap tx refined-rental-state]
   (case refined-rental-state
     (:IN_APPROVAL :REJECTED :CANCELED :RETURNED :TO_PICKUP :TO_RETURN)
     (sql/where sqlmap
@@ -192,7 +193,7 @@
                   (sql/where [:= :reservations.id
                               [:any [:array [:unified_customer_orders.reservation_ids]]]])
                   (sql/where [:in :reservations.status ["submitted" "approved"]])
-                  (sql/where [:> [:raw "CURRENT_DATE"] :reservations.end_date]))])
+                  (sql/where [:> (tz/today tx) :reservations.end_date]))])
     :OVERDUE
     (sql/where
      sqlmap
@@ -201,11 +202,11 @@
                   (sql/where [:= :reservations.id
                               [:any [:array [:unified_customer_orders.reservation_ids]]]])
                   (sql/where [:= :reservations.status "signed"])
-                  (sql/where [:> [:raw "CURRENT_DATE"] :reservations.end_date])
+                  (sql/where [:> (tz/today tx) :reservations.end_date])
                   (sql/where [:= :reservations.sent_back_to_main_location_at nil]))])))
 
 (defn get-connection-sql-map
-  [{user-id ::target-user/id}
+  [{{tx :tx} :request user-id ::target-user/id}
    {:keys [order-by states rental-state from until pool-ids
            search-term with-pickups with-returns refined-rental-state]}
    _]
@@ -239,7 +240,7 @@
                     (str "%" search-term "%")])
 
         refined-rental-state
-        (merge-refined-rental-state-condition refined-rental-state)
+        (merge-refined-rental-state-condition tx refined-rental-state)
 
         (not (nil? with-pickups))
         (sql/where [:= :unified_customer_orders.with_pickups with-pickups])

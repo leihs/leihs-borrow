@@ -30,11 +30,11 @@ WITH accessible_pools AS (
       FROM suspensions
       WHERE suspensions.inventory_pool_id = inventory_pools.id
       AND suspensions.user_id = :user-id
-      AND CURRENT_DATE <= suspensions.suspended_until
+      AND :today::date <= suspensions.suspended_until
     )
 ),
 date_range AS (
-  SELECT generate_series(CURRENT_DATE, :start-date::date, '1 day'::interval) AS val
+  SELECT generate_series(:today::date, :start-date::date, '1 day'::interval) AS val
 )
 
 SELECT accessible_pools.*

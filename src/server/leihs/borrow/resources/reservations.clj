@@ -17,6 +17,7 @@
             [leihs.borrow.time :as time]
             [leihs.core.core :refer [raise presence]]
             [leihs.core.settings :refer [settings]]
+            [leihs.core.time-zone :as tz]
             [java-time.api :as jt]))
 
 (doseq [s [::inventory_pool_id ::start_date ::end_date]]
@@ -90,7 +91,7 @@
   [tx {:keys [pickup_location_id inventory_pool_id start_date]}]
   (let [pool (pools/get-by-id tx inventory_pool_id)
         consider-alt? (boolean pickup_location_id)
-        earliest (restrict/earliest-possible-pickup-date pool consider-alt?)
+        earliest (restrict/earliest-possible-pickup-date tx pool consider-alt?)
         start (jt/local-date start_date)]
     (and earliest start (jt/before? start earliest))))
 
@@ -250,7 +251,7 @@
         (sql/where [:or
                     [:and [:= :reservations.status "signed"]
                      [:= :reservations.sent_back_to_main_location_at nil]]
-                    [:and [:= :reservations.status "approved"] [:<= [:raw "CURRENT_DATE"] :reservations.end_date]]])
+                    [:and [:= :reservations.status "approved"] [:<= (tz/today tx) :reservations.end_date]]])
 
         (or from until)
         (sql/where

@@ -9,7 +9,8 @@
             [leihs.borrow.resources.inventory-pools.visits-restrictions :as restrict]
             [leihs.core.availability.changes :as ch]
             [leihs.borrow.resources.legacy-availability.booking-calendar :refer [get-visits-counts]]
-            [leihs.borrow.resources.workdays :as workdays]))
+            [leihs.borrow.resources.workdays :as workdays]
+            [leihs.core.time-zone :as tz]))
 
 (hugsql/def-sqlvec-fns "sql/pools_to_reserve_from.sql")
 
@@ -69,7 +70,10 @@
       boolean))
 
 (defn to-reserve-from [tx user-id start-date end-date]
-  (->> {:user-id user-id, :start-date start-date, :end-date end-date}
+  (->> {:user-id user-id
+        :start-date start-date
+        :end-date end-date
+        :today (tz/today tx)}
        to-reserve-from-sqlvec
        (jdbc-query tx)))
 
