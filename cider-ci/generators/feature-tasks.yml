@@ -443,6 +443,16 @@
   environment_variables:
     FEATURE_NAME: 'abort queries 01'
     FEATURE: './spec/features/technical/abort_queries_spec.rb[1:1]'
+'./spec/features/technical/instance_banner_spec.rb[1:1]':
+  name: 'Instance banner 01'
+  environment_variables:
+    FEATURE_NAME: 'Instance banner 01'
+    FEATURE: './spec/features/technical/instance_banner_spec.rb[1:1]'
+'./spec/features/technical/instance_banner_spec.rb[1:2]':
+  name: 'Instance banner 02'
+  environment_variables:
+    FEATURE_NAME: 'Instance banner 02'
+    FEATURE: './spec/features/technical/instance_banner_spec.rb[1:2]'
 './spec/features/templates/templates.feature[1:1:1]':
   name: 'Templates Browsing templates 01'
   environment_variables:
