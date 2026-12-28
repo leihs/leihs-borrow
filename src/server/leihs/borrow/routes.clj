@@ -18,6 +18,7 @@
    [leihs.core.ring-exception :as ring-exception]
    [leihs.core.routes :as core-routes]
    [leihs.core.routing.back :as core-routing]
+   [leihs.core.instance-banner :as instance-banner]
    [leihs.core.settings :as settings]
    [leihs.core.status :as status]
    [ring-graphql-ui.core :refer [wrap-graphiql]]
@@ -77,6 +78,7 @@
    authenticate/wrap
    session/wrap-authenticate
    wrap-cookies
+   instance-banner/wrap
    settings/wrap
    datasource/wrap-tx
    after-tx/wrap

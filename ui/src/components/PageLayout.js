@@ -25,8 +25,6 @@ export default function PageLayout({
         <div className="page-layout__top-nav-container">
           <ErrorBoundary txt={errorBoundaryTxt}>{topBar}</ErrorBoundary>
         </div>
-      </div>
-      <div className="page-layout__main-row">
         {navOverlayShown && navOverlay && (
           <div className="page-layout__nav-overlay">
             <div className="page-layout__nav-container">
@@ -34,7 +32,8 @@ export default function PageLayout({
             </div>
           </div>
         )}
-
+      </div>
+      <div className="page-layout__main-row">
         <div className="ui-page-content page-layout__content" onClick={onContentClick}>
           <ErrorBoundary txt={errorBoundaryTxt}>{children}</ErrorBoundary>
         </div>

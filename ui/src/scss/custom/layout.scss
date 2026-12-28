@@ -8,7 +8,7 @@ $burger-breakpoint: 820px; // somewhat more then `md` to have enough space for h
   min-height: 100vh;
 
   &__top-row {
-    position: fixed;
+    position: sticky;
     z-index: 100;
     top: 0;
     width: 100%;
@@ -29,8 +29,7 @@ $burger-breakpoint: 820px; // somewhat more then `md` to have enough space for h
   }
 
   &__main-row {
-    min-height: 100vh;
-    padding-top: 51px;
+    min-height: calc(100vh - 51px);
 
     @include media-breakpoint-up(md) {
       & {
@@ -44,8 +43,7 @@ $burger-breakpoint: 820px; // somewhat more then `md` to have enough space for h
   }
 
   &__nav-overlay {
-    position: fixed;
-    z-index: 100;
+    position: absolute;
     height: calc(100vh - 51px);
     top: 51px;
     left: 0;
