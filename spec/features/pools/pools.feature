@@ -44,7 +44,7 @@ Feature: Pools
     And the inventory pool "Pool A" has a pickup location "Media Lab" with description "Ground floor, next to the workshop"
     And the inventory pool "Pool A" has a pickup location "Studio Basement" with description "Ring the bell"
     And the inventory pool "Pool A" is closed on "Sunday"
-    And the inventory pool "Pool A" has a holiday "Christmas" from "2026-12-24" to "2026-12-26"
+    And the inventory pool "Pool A" has a holiday "Christmas" from "${Date.today + 30.days}" to "${Date.today + 32.days}"
     And the user is customer of pool "Pool A"
 
     When I log in as the user

@@ -259,8 +259,9 @@ step "the inventory pool :name has a holiday :holiday_name from :start_date to :
   FactoryBot.create(:holiday,
     inventory_pool: pool,
     name: holiday_name,
-    start_date: start_date,
-    end_date: end_date)
+    # relative dates like "${Date.today + 30.days}": holidays in the past are not shown
+    start_date: custom_eval(start_date),
+    end_date: custom_eval(end_date))
 end
 
 step "there is a model :name" do |name|
