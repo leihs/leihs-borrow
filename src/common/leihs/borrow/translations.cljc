@@ -555,7 +555,7 @@
                                         :EXPIRED {:de-CH "Abgelaufen (nicht abgeholt)" :en-GB "Expired (not picked up)" :fr-CH "Expiré (non retiré)"}
                                         :OVERDUE {:de-CH "Rückgabe überfällig" :en-GB "Overdue" :fr-CH "Retour en retard"}}
 
-              :x-items {:en-GB "{itemCount, plural, =1 {{itemCount} Gegenstand} other {{itemCount} Gegenstände}}"
+              :x-items {:en-GB "{itemCount, plural, =1 {{itemCount} item} other {{itemCount} items}}"
                         :de-CH "{itemCount, plural, =1 {{itemCount} Gegenstand} other {{itemCount} Gegenstände}}"
                         :fr-CH "{itemCount, plural,
                                   =1 {{itemCount} élément}
